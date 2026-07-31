@@ -1362,11 +1362,6 @@ FocusScope {
                 ? (gridView.width / gridView.cellWidth)
                 : (gridView.height / gridView.cellHeight))
 
-            Component.onCompleted: {
-                positioner.updateResolution();
-                positioner.loadAndApplyPositionsConfig();
-            }
-
         }
 
         Folder.ItemViewAdapter {

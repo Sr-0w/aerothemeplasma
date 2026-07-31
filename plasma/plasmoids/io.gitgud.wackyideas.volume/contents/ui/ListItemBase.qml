@@ -358,7 +358,7 @@ Item {
 
             text: model.Description + "      "
             checkable: true
-            checked: model.PulseObject.default
+            checked: model.PulseObject?.default ?? false
             onClicked: {
                 if (type === "sink-output" || type === "sink-input") {
                     model.PulseObject.default = true;

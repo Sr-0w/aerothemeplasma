@@ -31,10 +31,17 @@ PlasmoidItem {
 		peekTimer.stop();
 		if (isPeeking) {
 			isPeeking = false;
-			if(peekController.active)
-				peekController.toggle();
+			if (activeController === peekController) {
+				// Convert the temporary hover Peek into a persistent
+				// Show Desktop request without a false/true D-Bus race.
+				peekController.setActive(true);
+			} else {
+				peekController.setActive(false);
+				activeController.toggle();
+			}
+		} else {
+			activeController.toggle();
 		}
-		activeController.toggle();
 	}
 
 	Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -95,8 +102,7 @@ PlasmoidItem {
 			peekTimer.stop();
 			if (isPeeking) {
 				isPeeking = false;
-				if(peekController.active)
-					peekController.toggle();
+				peekController.setActive(false);
 			}
 		}
 
@@ -170,7 +176,7 @@ PlasmoidItem {
 			onTriggered: {
 				if (!minimizeAllController.active && !peekController.active) {
 					isPeeking = true;
-					peekController.toggle();
+					peekController.setActive(true);
 				}
 			}
 		}

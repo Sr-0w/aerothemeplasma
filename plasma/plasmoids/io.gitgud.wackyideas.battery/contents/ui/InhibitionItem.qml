@@ -26,8 +26,10 @@ QtControls.ItemDelegate {
     signal inhibitionChangeRequested(bool inhibit)
 
     property var requestedInhibitions: []
-    readonly property bool hasActiveIdleInhibitions: root.requestedInhibitions.some((inh) => inh.active && inh.what.includes("idle"))
-    readonly property bool hasActiveSleepInhibitions: root.requestedInhibitions.some((inh) => inh.active && inh.what.includes("sleep"))
+    readonly property bool hasActiveIdleInhibitions: (root.requestedInhibitions ?? []).some((inh) =>
+        inh?.active === true && (inh?.behaviors?.includes("idle") ?? false))
+    readonly property bool hasActiveSleepInhibitions: (root.requestedInhibitions ?? []).some((inh) =>
+        inh?.active === true && (inh?.behaviors?.includes("sleep") ?? false))
     readonly property bool hasActiveInhibitions: root.hasActiveIdleInhibitions || root.hasActiveSleepInhibitions
     property bool isManuallyInhibited
     property bool isManuallyInhibitedError
