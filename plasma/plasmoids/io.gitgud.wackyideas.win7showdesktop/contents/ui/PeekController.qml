@@ -24,6 +24,10 @@ Controller {
 		showdesktop.toggleDesktop();
 	}
 
+	function setActive(active) {
+		showdesktop.showingDesktop = active;
+	}
+
 	readonly property ShowDesktop showdesktop: ShowDesktop {
 		id: showdesktop
 	}
