@@ -25,9 +25,9 @@ ContainmentItem {
     // filled in by the shell (Panel.qml) with the plasma-workspace PanelView
     property var panel: null
 
-    property int panelThickness: root.panel.thickness
-    property bool panelFloating: root.panel.floating
-    property bool panelFloatingApplets: root.panel.floatingApplets
+    property int panelThickness: root.panel?.thickness ?? Plasmoid.configuration.panelThickness
+    property bool panelFloating: root.panel?.floating ?? Plasmoid.configuration.panelFloating
+    property bool panelFloatingApplets: root.panel?.floatingApplets ?? Plasmoid.configuration.panelFloatingApplets
 
     onPanelThicknessChanged: {
         if(root.panel) {

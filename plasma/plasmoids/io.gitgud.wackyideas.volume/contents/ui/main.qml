@@ -80,7 +80,11 @@ PlasmoidItem {
     }
 
     function nodeName(pulseObject) {
-        const nodeNick = pulseObject.pulseProperties["node.nick"]
+        if (!pulseObject) {
+            return i18n("Device name not found")
+        }
+
+        const nodeNick = pulseObject.pulseProperties?.["node.nick"]
         if (nodeNick) {
             return nodeNick
         }
