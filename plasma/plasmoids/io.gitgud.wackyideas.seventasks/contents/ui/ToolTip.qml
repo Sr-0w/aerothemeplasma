@@ -18,11 +18,7 @@ Item {
     readonly property Mpris.PlayerContainer playerData: mpris2Source.playerForLauncherUrl(launcherUrl, pidParent)
 
     property QtObject parentTask
-    onParentTaskChanged: {
-        if(parentTask !== null) {
-            loaderItem.active = true;
-        }
-    }
+    onParentTaskChanged: loaderItem.active = parentTask !== null
     property string display: "undefined"
     property var icon: "undefined"
     property bool active: false
