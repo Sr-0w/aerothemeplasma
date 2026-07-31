@@ -78,7 +78,7 @@ MouseArea {
             prefix: "attention"
 
             visible: demandsAttention
-            opacity: root.parentTask.attentionAnimOpacity
+            opacity: root && root.parentTask ? root.parentTask.attentionAnimOpacity : 0
         }
 
         KSvg.FrameSvgItem {
