@@ -101,9 +101,10 @@ PlasmoidItem {
 		function onVisibilityChanged() { root.cancelTransientPeek(); }
 	}
 	Connections {
-		target: Qt.application
+		target: Plasmoid.containment ? Plasmoid.containment.corona : null
 		function onScreenAdded() { root.cancelTransientPeek(); }
 		function onScreenRemoved() { root.cancelTransientPeek(); }
+		function onScreenGeometryChanged() { root.cancelTransientPeek(); }
 	}
 
 	onVisibleChanged: {
