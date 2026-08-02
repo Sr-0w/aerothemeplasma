@@ -9,6 +9,7 @@
 
 import QtQuick 2.15
 import QtQuick.Layouts 1.3
+import QtQuick.Window 2.15
 
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
@@ -83,6 +84,34 @@ PlasmoidItem {
 
 	property bool isPeeking: false
 
+	function cancelTransientPeek() {
+		peekTimer.stop();
+		if (isPeeking) {
+			isPeeking = false;
+			peekController.setActive(false);
+		}
+	}
+
+	// Turning a monitor off can remove the panel window without delivering the
+	// MouseArea exit event.  Never carry a hover-only Peek across that output
+	// transition; a normal clicked Show Desktop request remains untouched.
+	Connections {
+		target: root.Window.window
+		function onScreenChanged() { root.cancelTransientPeek(); }
+		function onVisibilityChanged() { root.cancelTransientPeek(); }
+	}
+	Connections {
+		target: Qt.application
+		function onScreenAdded() { root.cancelTransientPeek(); }
+		function onScreenRemoved() { root.cancelTransientPeek(); }
+	}
+
+	onVisibleChanged: {
+		if (!visible)
+			cancelTransientPeek();
+	}
+	Component.onDestruction: cancelTransientPeek()
+
 	MouseArea {
 		id: mouseArea
 		anchors.fill: parent
@@ -99,12 +128,9 @@ PlasmoidItem {
 				peekTimer.start();
 		}
 		onExited: {
-			peekTimer.stop();
-			if (isPeeking) {
-				isPeeking = false;
-				peekController.setActive(false);
-			}
+			root.cancelTransientPeek();
 		}
+		onCanceled: root.cancelTransientPeek()
 
 		// org.kde.plasma.volume
 		property int wheelDelta: 0
