@@ -1400,8 +1400,8 @@ TaskManagerApplet.SmartLauncherItem { }
 
                 Badge {
                     id: badge
-                    visible: task.smartLauncherItem && task.smartLauncherItem.countVisible
-                    number: task.smartLauncherItem.count
+                    visible: task.smartLauncherItem?.countVisible ?? false
+                    number: task.smartLauncherItem?.count ?? 0
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.rightMargin: (tasksRoot.height <= 30) ? (-Kirigami.Units.largeSpacing + (label.visible ? Kirigami.Units.smallSpacing : 0)) : -Kirigami.Units.smallSpacing

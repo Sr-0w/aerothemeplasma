@@ -75,6 +75,12 @@ Item {
     readonly property int minPanelHeight: translucentItem.minimumDrawingHeight
     readonly property int minPanelWidth: translucentItem.minimumDrawingWidth
 
+    // These values are read from PanelView to decide which shadow borders are enabled.
+    property real topShadowMargin: -floatingTranslucentItem.y
+    property real leftShadowMargin: -floatingTranslucentItem.x
+    property real rightShadowMargin: -(width - floatingTranslucentItem.width - floatingTranslucentItem.x)
+    property real bottomShadowMargin: -(height - floatingTranslucentItem.height - floatingTranslucentItem.y)
+
     TaskManager.VirtualDesktopInfo {
         id: virtualDesktopInfo
     }

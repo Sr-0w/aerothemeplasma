@@ -9,6 +9,7 @@
 
 import QtQuick 2.15
 import QtQuick.Layouts 1.3
+import QtQuick.Window 2.15
 
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
@@ -31,10 +32,17 @@ PlasmoidItem {
 		peekTimer.stop();
 		if (isPeeking) {
 			isPeeking = false;
-			if(peekController.active)
-				peekController.toggle();
+			if (activeController === peekController) {
+				// Convert the temporary hover Peek into a persistent
+				// Show Desktop request without a false/true D-Bus race.
+				peekController.setActive(true);
+			} else {
+				peekController.setActive(false);
+				activeController.toggle();
+			}
+		} else {
+			activeController.toggle();
 		}
-		activeController.toggle();
 	}
 
 	Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -76,6 +84,35 @@ PlasmoidItem {
 
 	property bool isPeeking: false
 
+	function cancelTransientPeek() {
+		peekTimer.stop();
+		if (isPeeking) {
+			isPeeking = false;
+			peekController.setActive(false);
+		}
+	}
+
+	// Turning a monitor off can remove the panel window without delivering the
+	// MouseArea exit event.  Never carry a hover-only Peek across that output
+	// transition; a normal clicked Show Desktop request remains untouched.
+	Connections {
+		target: root.Window.window
+		function onScreenChanged() { root.cancelTransientPeek(); }
+		function onVisibilityChanged() { root.cancelTransientPeek(); }
+	}
+	Connections {
+		target: Plasmoid.containment ? Plasmoid.containment.corona : null
+		function onScreenAdded() { root.cancelTransientPeek(); }
+		function onScreenRemoved() { root.cancelTransientPeek(); }
+		function onScreenGeometryChanged() { root.cancelTransientPeek(); }
+	}
+
+	onVisibleChanged: {
+		if (!visible)
+			cancelTransientPeek();
+	}
+	Component.onDestruction: cancelTransientPeek()
+
 	MouseArea {
 		id: mouseArea
 		anchors.fill: parent
@@ -92,13 +129,9 @@ PlasmoidItem {
 				peekTimer.start();
 		}
 		onExited: {
-			peekTimer.stop();
-			if (isPeeking) {
-				isPeeking = false;
-				if(peekController.active)
-					peekController.toggle();
-			}
+			root.cancelTransientPeek();
 		}
+		onCanceled: root.cancelTransientPeek()
 
 		// org.kde.plasma.volume
 		property int wheelDelta: 0
@@ -170,7 +203,7 @@ PlasmoidItem {
 			onTriggered: {
 				if (!minimizeAllController.active && !peekController.active) {
 					isPeeking = true;
-					peekController.toggle();
+					peekController.setActive(true);
 				}
 			}
 		}

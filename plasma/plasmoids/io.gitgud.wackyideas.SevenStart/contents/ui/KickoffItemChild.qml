@@ -57,14 +57,14 @@ Item {
     property bool dropEnabled: false
     property bool appView: false
     property bool modelChildren: model.hasChildren || false
-    property bool isCurrent: parentLayout.childItem === listItem;
+    property bool isCurrent: listItem.parentLayout?.childItem === listItem;
     property bool showAppsByName: Plasmoid.configuration.showAppsByName
 
     property bool hasActionList: ((model.favoriteId !== null)
         || (("hasActionList" in model) && (model.hasActionList === true)))
     property Item menu: actionMenu
 
-    property bool expanded: listItem.parentLayout.delegateItem.expanded
+    property bool expanded: listItem.parentLayout?.delegateItem?.expanded ?? false
     property var childModel
     property var listView
     property var parentLayout
@@ -158,7 +158,7 @@ Item {
         prefix: "hover"
         opacity: {
             if(ma.containsMouse) return 1;
-            if(listItem.parentLayout.childIndex === model.index) return 0.5;
+            if(listItem.parentLayout?.childIndex === model.index) return 0.5;
             return 0;
         }
         anchors {
